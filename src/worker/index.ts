@@ -6,12 +6,97 @@
  *  - www.soberanocar.com.br → soberanocar.com.br (301)
  *  - endereços antigos do WordPress → páginas e imagens novas (301), para não perder SEO
  *  - rotas internas do WordPress → 410 (removidas de vez)
+ *  - POST /api/lead → repassa o lead do formulário ao webhook (planilha do cliente)
  *  - o resto → página 404 (status 404)
  */
 import { legacyImages } from './legacy-images.ts';
 
 interface Env {
   ASSETS: Fetcher;
+  /** webhook do n8n que grava o lead na planilha (secret) */
+  LEAD_WEBHOOK_URL?: string;
+}
+
+const ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'gbraid', 'wbraid'];
+/** campos do formulário → nome da coluna na planilha */
+const CAMPOS: Record<string, string> = { modelo: 'Modelo do carro', servico: 'Serviço', mensagem: 'Mensagem' };
+
+const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+function json(body: unknown, status: number): Response {
+  return withHeaders(new Response(JSON.stringify(body), { status }), {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+}
+
+async function handleLead(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+  const origin = request.headers.get('Origin');
+  if (origin) {
+    let host = '';
+    try {
+      host = new URL(origin).host;
+    } catch {
+      /* Origin: null ou inválido */
+    }
+    if (host !== url.host) return json({ ok: false, error: 'origin' }, 403);
+  }
+  if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json'))
+    return json({ ok: false, error: 'content-type' }, 415);
+  const raw = await request.text();
+  if (raw.length > 10_240) return json({ ok: false, error: 'too-large' }, 413);
+  let b: Record<string, unknown>;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('shape');
+    b = parsed as Record<string, unknown>;
+  } catch {
+    return json({ ok: false, error: 'json' }, 400);
+  }
+  if (str(b.website, 200)) return json({ ok: true }, 200); // honeypot: descarta sem avisar
+
+  const nome = str(b.nome, 120);
+  const telefone = str(b.telefone, 40);
+  if (nome.length < 2 || telefone.replace(/\D/g, '').length < 10) return json({ ok: false, error: 'invalid' }, 422);
+
+  const campos: Record<string, string> = {};
+  for (const [k, col] of Object.entries(CAMPOS)) {
+    const v = str(b[k], 2000);
+    if (v) campos[col] = v;
+  }
+  const utm: Record<string, string> = {};
+  const rawUtm = b.utm && typeof b.utm === 'object' ? (b.utm as Record<string, unknown>) : {};
+  for (const k of ATTR_KEYS) {
+    const v = str(rawUtm[k], 200);
+    if (v) utm[k] = v;
+  }
+
+  if (!env.LEAD_WEBHOOK_URL) {
+    console.log('lead: LEAD_WEBHOOK_URL ausente, lead não encaminhado');
+    return json({ ok: true }, 200);
+  }
+  const payload = JSON.stringify({
+    site: 'soberanocar',
+    formulario: 'orcamento',
+    nome,
+    telefone,
+    email: '',
+    campos,
+    pagina: str(b.pagina, 300),
+    landing: str(b.landing, 300),
+    referrer: str(b.referrer, 300),
+    utm,
+    recebido_em: new Date().toISOString(),
+  });
+  ctx.waitUntil(
+    fetch(env.LEAD_WEBHOOK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })
+      .then((r) => {
+        if (!r.ok) console.error('lead: webhook respondeu', r.status);
+      })
+      .catch((e) => console.error('lead: falha ao chamar o webhook', e instanceof Error ? e.name : 'erro')),
+  );
+  return json({ ok: true }, 200);
 }
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -58,8 +143,10 @@ const redirect = (url: URL, to: string) =>
   withHeaders(Response.redirect(new URL(to, url.origin).toString(), 301), { 'Cache-Control': 'public, max-age=86400' });
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/lead') return handleLead(request, env, ctx, url);
 
     if (url.hostname.startsWith('www.')) {
       url.hostname = url.hostname.slice(4);

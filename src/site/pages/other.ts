@@ -148,12 +148,12 @@ export function renderPrivacy(): string {
   <div class="wrap legal__in">
     <p>Esta política explica como a ${business.legalName} (CNPJ ${business.cnpj}), com endereço na ${business.address.streetFull}, ${business.address.district}, ${business.address.city} – ${business.address.state}, CEP ${business.address.postalCode}, trata os dados pessoais de quem visita este site, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
     <h2>Dados que você envia</h2>
-    <p>O formulário de orçamento não grava nada no site. Ao enviar, o texto com nome, telefone, modelo do carro e mensagem é montado no seu próprio navegador e aberto no WhatsApp, onde você decide se manda. A partir daí, a conversa segue as regras do WhatsApp e é usada só para responder ao seu pedido de orçamento.</p>
+    <p>Ao enviar o formulário de orçamento, nome, telefone, modelo do carro, serviço e mensagem são enviados para a equipe da Soberano Car e guardados numa planilha de atendimento, apenas para responder ao seu pedido (LGPD, art. 7º, V e IX). Junto vão a página em que você estava e, se você chegou por um anúncio, a origem da visita (parâmetros utm e identificadores de clique), guardados por até 90 dias no seu navegador. Em seguida, o texto também é aberto no WhatsApp, onde você decide se manda; a conversa segue as regras do WhatsApp.</p>
     <p>Se você escrever para nossos e-mails ou ligar, usamos os dados apenas para atender o seu contato.</p>
     <h2>Cookies e medição de visitas</h2>
     <p>Usamos o Google Tag Manager para medir as visitas e entender quais páginas são mais úteis. Cookies de medição e de publicidade só são ativados se você clicar em “Aceitar” no aviso de cookies. Se clicar em “Recusar”, eles continuam desativados. Para mudar sua escolha, apague os dados do site no seu navegador e o aviso volta a aparecer.</p>
     <h2>Compartilhamento</h2>
-    <p>Não vendemos nem cedemos seus dados. Eles podem passar por fornecedores necessários ao funcionamento do site e do atendimento, como a hospedagem (Cloudflare), o WhatsApp e o Google, cada um com sua própria política de privacidade.</p>
+    <p>Não vendemos nem cedemos seus dados. Eles podem passar por fornecedores necessários ao funcionamento do site e do atendimento, como a hospedagem (Cloudflare), o WhatsApp, o Google e a ferramenta de planilhas e automação usada no atendimento, cada um com sua própria política de privacidade.</p>
     <h2>Seus direitos</h2>
     <p>Você pode pedir a confirmação, o acesso, a correção ou a exclusão dos seus dados, além de informações sobre o compartilhamento, escrevendo para <a href="mailto:${business.email}">${business.email}</a>.</p>
     <h2>Contato</h2>

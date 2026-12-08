@@ -211,6 +211,7 @@ export function render(): string {
       <h2 id="contact-title" class="h-display">Entre em contato e peça seu orçamento</h2>
       <p>Preencha os campos e a mensagem abre pronta no WhatsApp. Se puder, anexe fotos do dano na conversa.</p>
       <form class="form" data-lead-form novalidate>
+        <div class="form__hp" aria-hidden="true"><label>Não preencha este campo<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <div class="form__row">
           <label class="field"><span class="field__label">Nome</span><input name="nome" type="text" autocomplete="name" required maxlength="80"><span class="field__err" data-err>Informe seu nome.</span></label>
           <label class="field"><span class="field__label">Telefone ou WhatsApp</span><input name="telefone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="(11) 90000-0000" data-phone><span class="field__err" data-err>Informe um telefone com DDD.</span></label>
@@ -227,7 +228,7 @@ export function render(): string {
           </label>
         </div>
         <label class="field"><span class="field__label">Mensagem <small>(opcional)</small></span><textarea name="mensagem" rows="4" maxlength="600" placeholder="Conte o que aconteceu com o carro"></textarea></label>
-        <p class="form__note">${icon('shield')}Seus dados não ficam guardados no site: eles vão direto para a conversa no WhatsApp. Veja a <a href="/politica-de-privacidade/">política de privacidade</a>.</p>
+        <p class="form__note">${icon('shield')}Ao enviar, seus dados vão para a equipe da Soberano Car, que os usa só para responder ao seu pedido, e a mensagem abre no WhatsApp. Veja a <a href="/politica-de-privacidade/">política de privacidade</a>.</p>
         <button class="btn btn--red btn--lg form__submit" type="submit">${icon('whatsapp')}Enviar pelo WhatsApp</button>
         <p class="form__status" role="status" aria-live="polite" data-form-status></p>
       </form>

@@ -14,8 +14,10 @@ import {
   initTracking,
 } from './ui.ts';
 import { initConsent } from './consent.ts';
+import { captureAttribution } from './util.ts';
 
 (window as Window & { __sc?: boolean }).__sc = true;
+captureAttribution();
 initNav();
 initCompare();
 initReveal();

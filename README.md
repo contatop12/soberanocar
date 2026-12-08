@@ -64,7 +64,7 @@ Para mudar telefone, endereço, textos de serviço ou perguntas frequentes, edit
 
 - Google Tag Manager `GTM-KD6492V` (o mesmo do site antigo) com **Consent Mode v2**: cookies de análise/anúncios ficam negados até o visitante clicar em "Aceitar".
 - Eventos enviados ao `dataLayer`: `clique_whatsapp`, `clique_phone`, `clique_email`, `clique_directions`, `lead_formulario`, `filtro_galeria`, `mapa_carregado`, `consentimento_aceito`/`consentimento_recusado`.
-- O formulário não grava dados: monta a mensagem e abre o WhatsApp.
+- O formulário envia o lead para `POST /api/lead` (Worker), que repassa ao webhook do n8n (secret `LEAD_WEBHOOK_URL`) e grava na planilha do cliente; em seguida abre o WhatsApp. UTMs/gclid/fbclid ficam em `localStorage` (`p12_attr`, 90 dias). Honeypot: campo `website`.
 
 ## Deploy e domínio
 

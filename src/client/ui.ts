@@ -1,4 +1,4 @@
-import { $, $$, reducedMotion, track } from './util.ts';
+import { $, $$, getAttribution, reducedMotion, track } from './util.ts';
 
 /* ---------------- Header, menu, navegação ativa, dock ---------------- */
 export function initNav(): void {
@@ -337,6 +337,30 @@ export function initLeadForm(): void {
       ...fields.filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`),
     ];
     const url = `https://wa.me/5511954284367?text=${encodeURIComponent(lines.join('\n'))}`;
+    // grava o lead na planilha da equipe (não bloqueia a abertura do WhatsApp)
+    const attr = getAttribution();
+    try {
+      void fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          formulario: 'orcamento',
+          nome: get('nome'),
+          telefone: get('telefone'),
+          modelo: get('modelo'),
+          servico: get('servico'),
+          mensagem: get('mensagem'),
+          website: get('website'),
+          pagina: location.pathname,
+          landing: attr.landing,
+          referrer: attr.referrer,
+          utm: attr.utm,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      /* o WhatsApp abre mesmo assim */
+    }
     track('lead_formulario', { servico: get('servico') || 'nao_informado' });
     if (status) status.textContent = 'Abrindo o WhatsApp com sua mensagem…';
     window.open(url, '_blank', 'noopener');
