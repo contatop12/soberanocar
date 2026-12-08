@@ -18,6 +18,7 @@ const symbols: Record<string, string> = {
   route: `<circle ${STROKE} cx="6" cy="19" r="2.5"/><circle ${STROKE} cx="18" cy="5" r="2.5"/><path ${STROKE} d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>`,
   arrow: `<path ${STROKE} d="M5 12h14M13 6l6 6-6 6"/>`,
   arrowLeft: `<path ${STROKE} d="M19 12H5M11 6l-6 6 6 6"/>`,
+  chevron: `<path ${STROKE} d="m6 9 6 6 6-6"/>`,
   external: `<path ${STROKE} d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>`,
   check: `<path ${STROKE} d="m4.5 12.5 5 5 10-11"/>`,
   plus: `<path ${STROKE} d="M12 5v14M5 12h14"/>`,

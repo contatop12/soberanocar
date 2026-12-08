@@ -26,6 +26,31 @@ export function initNav(): void {
   });
   matchMedia('(min-width: 64em)').addEventListener('change', () => setOpen(false));
 
+  // submenu de Serviços (desktop): o botão abre e fecha; o hover é só CSS
+  for (const item of $$('[data-sub]')) {
+    const btn = item.querySelector<HTMLButtonElement>('[data-sub-toggle]');
+    if (!btn) continue;
+    const setSub = (open: boolean) => {
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.querySelector('.sr')!.textContent = open ? 'Ocultar serviços' : 'Mostrar serviços';
+    };
+    btn.addEventListener('click', () => setSub(btn.getAttribute('aria-expanded') !== 'true'));
+    item.addEventListener('focusout', (e) => {
+      if (!item.contains(e.relatedTarget as Node | null)) setSub(false);
+    });
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && item.classList.contains('is-open')) {
+        e.stopPropagation();
+        setSub(false);
+        btn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!item.contains(e.target as Node)) setSub(false);
+    });
+  }
+
   // header com sombra depois de rolar; dock aparece depois da primeira dobra
   let ticking = false;
   const onScroll = () => {

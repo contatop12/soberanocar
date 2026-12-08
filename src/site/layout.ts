@@ -88,7 +88,7 @@ const logo = (variant: 'dark' | 'light', priority = false) =>
     priority,
   });
 
-function header(current?: string): Raw {
+function header(current?: string, path = ''): Raw {
   const wa = waLink();
   return html`<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <div class="progress" aria-hidden="true"></div>
@@ -108,10 +108,20 @@ function header(current?: string): Raw {
     <a class="brand" href="/" aria-label="Soberano Car, página inicial">${logo('dark', true)}</a>
     <nav class="nav" id="menu" aria-label="Principal" data-menu>
       <ul class="nav__list">
-        ${nav.map(
-          (n) =>
-            html`<li><a class="nav__link" href="${n.href}" data-nav="${n.id}"${current === n.id ? raw(' aria-current="page"') : ''}>${n.label}</a></li>`,
-        )}
+        ${nav.map((n) => {
+          const link = html`<a class="nav__link" href="${n.href}" data-nav="${n.id}"${current === n.id ? raw(' aria-current="page"') : ''}>${n.label}</a>`;
+          if (n.id !== 'servicos') return html`<li>${link}</li>`;
+          // submenu: no desktop abre por hover ou pelo botão; no celular fica sempre aberto
+          return html`<li class="nav__item--sub" data-sub>
+            ${link}<button class="nav__more" type="button" aria-expanded="false" aria-controls="menu-servicos" data-sub-toggle><span class="sr">Mostrar serviços</span>${icon('chevron')}</button>
+            <ul class="nav__sub" id="menu-servicos">
+              ${services.map((s) => {
+                const href = `/servicos/${s.slug}/`;
+                return html`<li><a class="nav__sublink" href="${href}"${path === href ? raw(' aria-current="page"') : ''}>${s.name}${icon('arrow')}</a></li>`;
+              })}
+            </ul>
+          </li>`;
+        })}
       </ul>
       <div class="nav__extra">
         <a class="btn btn--red" href="${wa}" target="_blank" rel="noopener" data-track="whatsapp">${icon('whatsapp')}Pedir orçamento</a>
@@ -203,7 +213,7 @@ export function page(o: PageOptions): string {
 ${head(o)}
 <body>
 ${iconSprite()}
-${header(o.current)}
+${header(o.current, o.path)}
 <main id="conteudo" tabindex="-1">
 ${o.body}
 </main>
