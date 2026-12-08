@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "soberanocar",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /servicos/funilaria -> /servicos/funilaria/ (URLs canônicas com barra final)
+    "html_handling": "auto-trailing-slash",
+    // Requisições sem arquivo correspondente passam pelo Worker (redirects legados do WordPress)
+    // e, se nada casar, recebem dist/404.html com status 404.
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // Para apontar o domínio oficial (substitui o WordPress atual), descomente:
+  // ,"routes": [
+  //   { "pattern": "soberanocar.com.br", "custom_domain": true },
+  //   { "pattern": "www.soberanocar.com.br", "custom_domain": true }
+  // ]
+}

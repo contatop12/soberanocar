@@ -1,0 +1,28 @@
+{
+  "name": "soberanocar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site da Soberano Car — funilaria e pintura em São Paulo/SP. HTML, CSS e TypeScript servidos por Cloudflare Workers.",
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "build:images": "tsx scripts/images.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/worker/tsconfig.json",
+    "dev": "npm run build && wrangler dev",
+    "preview": "npm run build && wrangler dev --remote",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "lightningcss": "^1.33.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.1"
+  }
+}
