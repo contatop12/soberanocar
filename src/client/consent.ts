@@ -1,25 +1,32 @@
-import { $ } from './util.ts';
+import { $, CONSENT_KEY, consentState } from './util.ts';
 
-const KEY = 'sc-consent';
 const GTM_ID = 'GTM-KD6492V';
+const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+const TRACKING_COOKIE = /^(_ga.*|_gid|_gat.*|_gcl_.*|_fbp|_fbc|_clck|_clsk)$/;
 
-const read = (): string | null => {
+function save(v: 'granted' | 'denied'): void {
   try {
-    return localStorage.getItem(KEY);
+    localStorage.setItem(CONSENT_KEY, `${v}|${Date.now() + YEAR_MS}`);
   } catch {
-    return null;
+    /* modo privado: o cookie abaixo guarda a escolha */
   }
-};
-const save = (v: 'granted' | 'denied') => {
-  try {
-    localStorage.setItem(KEY, v);
-  } catch {
-    /* modo privado: ignora */
-  }
-};
+  document.cookie = `${CONSENT_KEY}=${v}; max-age=${YEAR_MS / 1000}; path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+}
+
+/** apaga os cookies de medição no domínio atual e nos domínios-pai */
+function clearTrackingCookies(): void {
+  const names = document.cookie
+    .split('; ')
+    .map((c) => c.split('=')[0] ?? '')
+    .filter((n) => TRACKING_COOKIE.test(n));
+  const labels = location.hostname.split('.');
+  const domains = [''];
+  for (let i = 0; i <= labels.length - 2; i++) domains.push(`; domain=${labels.slice(i).join('.')}`, `; domain=.${labels.slice(i).join('.')}`);
+  for (const n of names) for (const d of domains) document.cookie = `${n}=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
+}
 
 let gtmLoaded = false;
-/** Carrega o GTM sem competir com o carregamento da página (após interação ou ocioso). */
+/** Carrega o GTM (que traz GA4, Pixel etc.) já na abertura da página. */
 function loadGtm(): void {
   if (gtmLoaded) return;
   gtmLoaded = true;
@@ -31,38 +38,29 @@ function loadGtm(): void {
   document.head.append(s);
 }
 
-function scheduleGtm(): void {
-  const go = () => {
-    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => removeEventListener(ev, go));
-    loadGtm();
-  };
-  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) =>
-    addEventListener(ev, go, { once: true, passive: true }),
-  );
-  // sem interação, carrega quando o navegador estiver ocioso
-  const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void })
-    .requestIdleCallback;
-  if (idle) idle(go, { timeout: 6000 });
-  else setTimeout(go, 4000);
+function stopTracking(): void {
+  const off = 'denied';
+  window.gtag?.('consent', 'update', { ad_storage: off, analytics_storage: off, ad_user_data: off, ad_personalization: off });
+  window.fbq?.('consent', 'revoke');
+  window.clarity?.('consent', false);
+  clearTrackingCookies();
 }
 
 export function initConsent(): void {
   const banner = $('[data-consent]');
-  const state = read();
-  // GTM carrega sempre em modo de consentimento (sem cookies até o "Aceitar")
-  scheduleGtm();
+  const state = consentState();
+  // Recusou antes: as tags nem são carregadas. Senão, rastreia desde a primeira visita.
+  if (state === 'denied') clearTrackingCookies();
+  else loadGtm();
   if (!banner || state) return;
   setTimeout(() => (banner.hidden = false), 1200);
   const decide = (v: 'granted' | 'denied') => {
     save(v);
-    window.gtag?.('consent', 'update', {
-      ad_storage: v,
-      ad_user_data: v,
-      ad_personalization: v,
-      analytics_storage: v,
-    });
-    window.dataLayer.push({ event: v === 'granted' ? 'consentimento_aceito' : 'consentimento_recusado' });
     banner.hidden = true;
+    if (v === 'denied') {
+      window.__scDenied = true;
+      stopTracking();
+    }
   };
   $('[data-consent-accept]', banner)?.addEventListener('click', () => decide('granted'));
   $('[data-consent-reject]', banner)?.addEventListener('click', () => decide('denied'));

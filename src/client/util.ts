@@ -11,11 +11,32 @@ declare global {
   interface Window {
     dataLayer: unknown[];
     gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
+    clarity?: (...args: unknown[]) => void;
+    __scDenied?: boolean;
   }
 }
 
-/** envia um evento ao dataLayer do GTM (o GTM só lê se o visitante consentiu) */
+export const CONSENT_KEY = 'sc-consent';
+
+/** Escolha guardada no aviso de cookies: 'granted', 'denied' ou null (ainda não respondeu / vencida). */
+export function consentState(): 'granted' | 'denied' | null {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(CONSENT_KEY);
+  } catch {
+    /* modo privado */
+  }
+  if (!raw) raw = document.cookie.match(/(?:^|; )sc-consent=([^;]*)/)?.[1] ?? null;
+  if (!raw) return null;
+  const [v, exp] = raw.split('|');
+  if (exp && Number(exp) < Date.now()) return null;
+  return v === 'granted' || v === 'denied' ? v : null;
+}
+
+/** envia um evento ao dataLayer do GTM; não envia se o visitante recusou os cookies */
 export function track(event: string, data: Record<string, unknown> = {}): void {
+  if (consentState() === 'denied') return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event, ...data });
 }

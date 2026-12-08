@@ -30,8 +30,8 @@ const speculation = {
   prefetch: [{ where: { href_matches: '/*' }, eagerness: 'conservative' }],
 };
 
-/** Consent Mode v2: tudo negado por padrão até o visitante aceitar (LGPD). */
-const consentBoot = `document.documentElement.classList.add('js');setTimeout(function(){if(!window.__sc)document.documentElement.classList.remove('js')},4000);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{if(localStorage.getItem('sc-consent')==='granted')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'})}catch(e){}`;
+/** Consent Mode v2: liberado desde a primeira visita; só fica negado para quem já escolheu "Não quero". */
+const consentBoot = `document.documentElement.classList.add('js');setTimeout(function(){if(!window.__sc)document.documentElement.classList.remove('js')},4000);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}var scv=null;try{scv=localStorage.getItem('sc-consent')}catch(e){}if(!scv){var scm=document.cookie.match(/(?:^|; )sc-consent=([^;]*)/);if(scm)scv=scm[1]}var scp=(scv||'').split('|');var scd=scp[0]==='denied'&&!(scp[1]&&+scp[1]<Date.now())?'denied':'granted';window.__scDenied=scd==='denied';gtag('consent','default',{ad_storage:scd,ad_user_data:scd,ad_personalization:scd,analytics_storage:scd})`;
 
 function head(o: PageOptions): Raw {
   const url = `${SITE_URL}${o.path}`;
@@ -192,10 +192,10 @@ function dock(): Raw {
 </nav>
 <a class="fab" href="${waLink()}" target="_blank" rel="noopener" data-track="whatsapp" aria-label="Conversar com a Soberano Car no WhatsApp">${icon('whatsapp')}</a>
 <div class="consent" role="region" aria-label="Aviso de cookies" data-consent hidden>
-  <p>Usamos cookies para medir as visitas e melhorar o site. Detalhes na <a href="/politica-de-privacidade/">política de privacidade</a>.</p>
+  <p>Usamos cookies para melhorar sua experiência e medir o desempenho do site. <a href="/politica-de-privacidade/">Privacidade</a></p>
   <div class="consent__actions">
-    <button class="btn btn--red btn--sm" type="button" data-consent-accept>Aceitar</button>
-    <button class="btn btn--line btn--sm" type="button" data-consent-reject>Recusar</button>
+    <button class="btn btn--red btn--sm" type="button" data-consent-accept>Entendi</button>
+    <button class="consent__no" type="button" data-consent-reject>Não quero</button>
   </div>
 </div>`;
 }
