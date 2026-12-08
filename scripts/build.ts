@@ -108,7 +108,9 @@ for (const e of Object.values(manifest)) {
 // nomes antigos que mudaram
 legacy['logo-soberanocar'] = `/img/${variantFile(entry('logo-soberanocar'), 640, 'png')}`;
 legacy['cropped-favicon'] = '/icon-512.png';
-const legacyTs = `// Gerado por scripts/build.ts — não editar à mão.\nexport const legacyImages: Record<string, string> = ${JSON.stringify(legacy, null, 2)};\n`;
+// ordem alfabética: o pipeline de imagens roda em paralelo e a ordem de chegada varia
+const sortedLegacy = Object.fromEntries(Object.entries(legacy).sort(([a], [b]) => a.localeCompare(b)));
+const legacyTs = `// Gerado por scripts/build.ts — não editar à mão.\nexport const legacyImages: Record<string, string> = ${JSON.stringify(sortedLegacy, null, 2)};\n`;
 const legacyFile = 'src/worker/legacy-images.ts';
 const current = await fs.readFile(legacyFile, 'utf8').catch(() => '');
 if (current !== legacyTs) await fs.writeFile(legacyFile, legacyTs);
