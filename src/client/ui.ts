@@ -1,4 +1,5 @@
 import { $, $$, getAttribution, reducedMotion, track } from './util.ts';
+import { telefoneBrasileiro } from '../worker/antispam.ts';
 
 /* ---------------- Header, menu, navegação ativa, dock ---------------- */
 export function initNav(): void {
@@ -324,7 +325,7 @@ export function initLeadForm(): void {
   const validate = (input: HTMLInputElement): boolean => {
     const field = input.closest('.field');
     let ok = input.value.trim().length >= 2;
-    if (input === phone) ok = input.value.replace(/\D/g, '').length >= 10;
+    if (input === phone) ok = telefoneBrasileiro(input.value) !== '';
     field?.classList.toggle('is-invalid', !ok);
     input.setAttribute('aria-invalid', String(!ok));
     return ok;

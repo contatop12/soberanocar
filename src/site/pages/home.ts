@@ -214,7 +214,7 @@ export function render(): string {
         <div class="form__hp" aria-hidden="true"><label>Não preencha este campo<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <div class="form__row">
           <label class="field"><span class="field__label">Nome</span><input name="nome" type="text" autocomplete="name" required maxlength="80"><span class="field__err" data-err>Informe seu nome.</span></label>
-          <label class="field"><span class="field__label">Telefone ou WhatsApp</span><input name="telefone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="(11) 90000-0000" data-phone><span class="field__err" data-err>Informe um telefone com DDD.</span></label>
+          <label class="field"><span class="field__label">Telefone ou WhatsApp</span><input name="telefone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="(11) 90000-0000" data-phone><span class="field__err" data-err>Confira o número: informe um telefone válido com DDD.</span></label>
         </div>
         <div class="form__row">
           <label class="field"><span class="field__label">Modelo do carro <small>(opcional)</small></span><input name="modelo" type="text" maxlength="60" placeholder="Ex.: Onix 2019"></label>

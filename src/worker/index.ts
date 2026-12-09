@@ -9,6 +9,7 @@
  *  - POST /api/lead → repassa o lead do formulário ao webhook (planilha do cliente)
  *  - o resto → página 404 (status 404)
  */
+import { telefoneBrasileiro, temLink } from './antispam.ts';
 import { legacyImages } from './legacy-images.ts';
 
 interface Env {
@@ -58,12 +59,18 @@ async function handleLead(request: Request, env: Env, ctx: ExecutionContext, url
 
   const nome = str(b.nome, 120);
   const telefone = str(b.telefone, 40);
-  if (nome.length < 2 || telefone.replace(/\D/g, '').length < 10) return json({ ok: false, error: 'invalid' }, 422);
+  if (nome.length < 2 || !telefoneBrasileiro(telefone)) return json({ ok: false, error: 'invalid' }, 422);
 
   const campos: Record<string, string> = {};
   for (const [k, col] of Object.entries(CAMPOS)) {
     const v = str(b[k], 2000);
     if (v) campos[col] = v;
+  }
+  // Link nos textos que o visitante digita é spam. Mesmo "ok" do campo invisível; não vai ao webhook.
+  // (página, landing, referrer, utm e e-mail ficam de fora: podem ter URL de verdade.)
+  if (temLink([nome, ...Object.values(campos)].join(' '))) {
+    console.warn(`lead: descartado, link no texto (${request.cf?.country ?? '?'})`);
+    return json({ ok: true }, 200);
   }
   const utm: Record<string, string> = {};
   const rawUtm = b.utm && typeof b.utm === 'object' ? (b.utm as Record<string, unknown>) : {};
